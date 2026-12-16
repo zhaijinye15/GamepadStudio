@@ -19,8 +19,9 @@ from ..core.model import PadState
 from ..core.poll_stats import PollStats
 from ..core.rumble import RumbleEngine
 from ..core.virtual_pad import VirtualPad, availability as vigem_availability
-from ..paths import asset_path, bundled_profiles_dir, logs_dir, profiles_dir, user_data_dir
-from ..platform.win_dialog import open_json, save_csv, save_json
+from ..paths import (asset_path, bundled_profiles_dir, logs_dir, profiles_dir, reports_dir,
+                     user_data_dir)
+from ..platform.win_dialog import open_json, save_csv, save_json, save_png
 from ..platform.win_keyboard import KeyboardInjector
 from ..settings import load_settings, save_settings
 from . import theme
@@ -35,9 +36,10 @@ HEADER_HEIGHT = 68
 MIN_SIZE = (1000, 640)
 DEFAULT_SIZE = (1220, 800)
 
-TABS = (("tester", "测试台"), ("library", "游戏库"), ("community", "社区"),
-        ("calibration", "摇杆校准"), ("model3d", "3D 模型"), ("mapping", "按键映射"),
-        ("stats", "轮询统计"), ("rumble", "震动测试"), ("about", "关于"))
+TABS = (("tester", "测试台"), ("checkup", "手柄测评"), ("library", "游戏库"),
+        ("community", "社区"), ("calibration", "摇杆校准"), ("model3d", "3D 模型"),
+        ("mapping", "按键映射"), ("stats", "轮询统计"), ("rumble", "震动测试"),
+        ("about", "关于"))
 
 
 class App:
@@ -116,6 +118,7 @@ class App:
 
         from .screens.about import AboutScreen
         from .screens.calibration import CalibrationScreen
+        from .screens.checkup import CheckupScreen
         from .screens.community import CommunityScreen
         from .screens.library import LibraryScreen
         from .screens.mapping import MappingScreen
@@ -126,6 +129,7 @@ class App:
 
         self.screens = {
             "tester": TesterScreen(self),
+            "checkup": CheckupScreen(self),
             "library": LibraryScreen(self),
             "community": CommunityScreen(self),
             "calibration": CalibrationScreen(self),
@@ -404,6 +408,21 @@ class App:
             axes = self.profile.resolved_axes(self.pad_state)
             self.virtual_pad.apply(outputs, axes, {"lt": axes["lt"], "rt": axes["rt"]})
 
+    # ------------------------------------------------------------------ 测评报告
+    def export_checkup_report(self) -> None:
+        screen = self.screens.get("checkup")
+        if screen is None or not screen.session.finished:
+            self.set_status("先完整跑一轮测评，才能导出报告", 4.0)
+            return
+        path = save_png("gamepad-report.png", "导出测评报告图")
+        if path is None:
+            path = reports_dir() / f"gamepad-report-{time.strftime('%Y%m%d-%H%M%S')}.png"
+        ok = screen.export_report(path)
+        if ok:
+            self.set_status(f"报告已导出：{path}", 6.0)
+        else:
+            self.set_status("报告导出失败，检查目标目录是否可写", 5.0)
+
     # ------------------------------------------------------------------ 轮询统计
     def reset_poll_stats(self) -> None:
         self.poll_stats.reset()
@@ -640,7 +659,11 @@ class App:
 
         # 导航
         y = 84
-        spacing = 42 if len(TABS) >= 9 else (46 if len(TABS) > 7 else 50)
+        if len(TABS) >= 10:
+            # 页面变多后按窗口高度收紧，矮窗口下也要给设备区留位置
+            spacing = 34 if self.size[1] < 720 else 38
+        else:
+            spacing = 42 if len(TABS) >= 9 else (46 if len(TABS) > 7 else 50)
         for key, label in TABS:
             rect = pygame.Rect(16, y, SIDEBAR_WIDTH - 32, 40)
             active = self.tab == key
@@ -670,18 +693,32 @@ class App:
         y += 30
 
         devices = self.manager.devices
-        if not devices:
-            note = pygame.Rect(16, y, SIDEBAR_WIDTH - 32, 96)
+        # 设备列表可用的高度：给下方"运行环境"块留出位置，避免页面变多后重叠
+        list_bottom = self.size[1] - FOOTER_HEIGHT - 114
+        available = list_bottom - y
+        if available < 40:
+            # 窗口实在太矮：收起设备区，别和下方运行环境叠在一起
+            devices = []
+            available = 0
+        if available == 0:
+            pass
+        elif not devices:
+            note_h = min(96, available)
+            note = pygame.Rect(16, y, SIDEBAR_WIDTH - 32, note_h)
             theme.rounded_rect(surface, note, (22, 27, 35), radius=10, border=theme.BORDER_SOFT)
             theme.draw_text(surface, self.fonts.get(13, bold=True), "未检测到手柄",
-                            (note.centerx, note.y + 26), theme.TEXT_DIM, align="center")
-            small = self.fonts.get(11)
-            theme.draw_text(surface, small, "USB 直连或蓝牙配对后", (note.centerx, note.y + 48),
-                            theme.TEXT_MUTED, align="center")
-            theme.draw_text(surface, small, "按 F5 或点刷新重试", (note.centerx, note.y + 66),
-                            theme.TEXT_MUTED, align="center")
+                            (note.centerx, note.y + note_h // 2 - (12 if note_h >= 76 else 0)),
+                            theme.TEXT_DIM, align="center")
+            if note_h >= 76:
+                small = self.fonts.get(11)
+                theme.draw_text(surface, small, "USB 直连或蓝牙配对后", (note.centerx, note.y + 48),
+                                theme.TEXT_MUTED, align="center")
+                theme.draw_text(surface, small, "按 F5 或点刷新重试", (note.centerx, note.y + 66),
+                                theme.TEXT_MUTED, align="center")
         else:
             for index, device in enumerate(devices):
+                if y + 52 > list_bottom:
+                    break
                 rect = pygame.Rect(16, y, SIDEBAR_WIDTH - 32, 52)
                 selected = device.key == self.selected_key
                 if ui.list_row(f"dev_{device.key}", rect, theme.ellipsize(

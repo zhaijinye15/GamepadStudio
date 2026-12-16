@@ -47,6 +47,7 @@ OFN_NOCHANGEDIR = 0x00000008
 
 FILTER_JSON = "JSON 映射方案 (*.json)\0*.json\0所有文件 (*.*)\0*.*\0\0"
 FILTER_CSV = "CSV 表格 (*.csv)\0*.csv\0所有文件 (*.*)\0*.*\0\0"
+FILTER_PNG = "PNG 图片 (*.png)\0*.png\0所有文件 (*.*)\0*.*\0\0"
 
 
 def _parse_filter(filter_string: str, title: str, default_name: str = "",
@@ -94,4 +95,15 @@ def save_csv(default_name: str, title: str = "导出 CSV") -> Optional[Path]:
     result = Path(path)
     if result.suffix.lower() != ".csv":
         result = result.with_suffix(".csv")
+    return result
+
+
+def save_png(default_name: str, title: str = "导出图片") -> Optional[Path]:
+    path = _parse_filter(FILTER_PNG, title, default_name,
+                         OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST, "png")
+    if not path:
+        return None
+    result = Path(path)
+    if result.suffix.lower() != ".png":
+        result = result.with_suffix(".png")
     return result

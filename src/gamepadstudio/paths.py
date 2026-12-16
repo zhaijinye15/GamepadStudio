@@ -67,5 +67,12 @@ def logs_dir() -> Path:
     return user_data_dir() / "logs"
 
 
+def reports_dir() -> Path:
+    """测评报告图默认落盘位置（用户取消保存对话框时的兜底）."""
+    path = user_data_dir() / "reports"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
 def settings_file() -> Path:
     return user_data_dir() / "settings.json"

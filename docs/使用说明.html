@@ -33,11 +33,11 @@
 </head>
 <body>
 <h1>Gamepad Studio 使用说明</h1>
-<p>版本 1.0.0 · Windows 10/11 64 位</p>
+<p>版本 1.3.0 · Windows 10/11 64 位</p>
 <hr>
 <h2>1. 安装</h2>
 <ol>
-<li>双击 <code>GamepadStudio-Setup-1.0.0.exe</code>；</li>
+<li>双击 <code>GamepadStudio-Setup-1.3.0.exe</code>；</li>
 <li>选择组件：</li>
 </ol>
 <ul>
@@ -49,14 +49,86 @@
 <ol>
 <li>安装结束时安装程序会做一次依赖自检，日志在 <code>runtime\bootstrap.log</code>。</li>
 </ol>
-<blockquote>安装到 <code>C:\Program Files\Gamepad Studio</code> 需要管理员权限；安装过程不会修改系统其他设置， ViGEmBus 是独立驱动，卸载本程序时会保留（其他软件可能也在使用）。</blockquote>
+<blockquote>安装到 <code>C:\Program Files\Gamepad Studio</code> 需要管理员权限；安装过程不会修改系统其他设置， ViGEmBus 是独立驱动，卸载本程序时会保留（其他软件可能也在使用）。 如果 C 盘空间紧张，请在向导的路径页把安装位置改到其他磁盘（例如 <code>E:\Gamepad Studio</code>）。</blockquote>
 <h2>2. 连接手柄</h2>
 <table><thead><tr><th>连接方式</th><th>说明</th></tr></thead><tbody><tr><td>USB 直连</td><td>插上后在 1 秒内出现，Xbox / DualShock / Pro Controller 都建议优先用有线</td></tr><tr><td>蓝牙</td><td>Windows 设置 → 蓝牙和其他设备 → 添加设备，配对后按 F5 或点侧栏「刷新」</td></tr><tr><td>Joy-Con</td><td>左右手可单独配对；因为 SDL 对单只 Joy-Con 支持有限，程序改用 hidapi 直连读取，可获得完整按键与 HD 震动</td></tr></tbody></table>
 <p>左侧「手柄设备」列表会显示每个设备的连接方式与布局；点选其中一个即可在右侧测试。</p>
-<h2>3. 测试台</h2>
+<h2>3. 手柄测评</h2>
+<p>要判断一把手柄「有没有坏、值不值得留」，先跑一轮体检：</p>
+<ol>
+<li>点左侧「手柄测评」→「开始测评」。</li>
+<li><strong>按键</strong>：15 个键逐个按一遍，按到就变绿；Guide 键被系统截走也不影响。</li>
+<li><strong>摇杆</strong>：先松手 1 秒（测回中），再把左右摇杆各绕满一圈，八个方向都要推到边。</li>
+<li><strong>扳机</strong>：LT、RT 各按到底一次，看行程有没有被磨短。</li>
+<li>三步走完自动结算：总分 100 分制 + S/A/B/C/D 评级 + 四条分项 + 缺陷清单。</li>
+<li>点「导出报告图」，得到一张竖版长图，可直接发到社区或群里。</li>
+</ol>
+<p>每一步都能「跳过本步」，跳过的数据按缺失计分，方便先看整体结论。测评读的是校准前的原始数据，不会被死区和曲线美化。</p>
+<h2>4. 测试台</h2>
 <img src="images/tester.png" alt="测试台">
 <p>* <strong>设备卡片</strong>：名称、后端（SDL / HID）、连接方式、按键轴数量、震动通道、电量（Nintendo 设备可读）、实时轮询率； 右侧「震动自检」会发送一次 140ms 脉冲，「重新扫描」重枚举设备。 * <strong>摇杆</strong>：圆点跟随摇杆位置，虚线圆是死区；浅色轨迹是最近 2 秒的移动路径，用来判断回中是否抖动。 * <strong>按键状态</strong>：17 个语义按键（A/B/X/Y、LB/RB、LT/RT、十字键、Back/Start/Guide、L3/R3），按下即高亮。 * <strong>扳机行程</strong>：0 → 1 的模拟量，顶部细线是该通道最近 1.5 秒的走势。 * <strong>原始通道</strong>：<code>A0…A5</code> 原始轴值、HAT 十字键状态、当前按下集合、最近事件日志。 排查「摇杆漂移」「扳机只到 0.8」这类问题时以这里为准。</p>
-<h2>4. 按键映射</h2>
+<h2>5. 游戏库</h2>
+<p>把「测完手柄顺手开游戏」放进同一个窗口：扫描本机已安装的游戏，点一下就启动； 装了 MuMu 模拟器的话，模拟器里的手游也会一起列出来，点一下就用 MuMu 打开。</p>
+<p>* <strong>扫描本机游戏</strong>：读注册表卸载项（DisplayName / DisplayIcon / InstallLocation）和 Steam 库 （<code>libraryfolders.vdf</code> + <code>appmanifest_*.acf</code>），只保留「像游戏」的条目——名字带游戏词， 或装在 Steam / Epic / WeGame / <code>Games</code> 这类游戏目录里的。压缩软件、IDE、驱动、网盘这类不会混进来。 Steam 游戏按 <code>steam://rungameid/&lt;AppID&gt;</code> 交给 Steam 启动，不直接拉 exe，DLC 与云存档才正常。 * <strong>搜索</strong>：列表上方的搜索框按名字或路径过滤，中文英文都行。 * <strong>筛选</strong>：全部 / 桌面游戏 / 模拟器手游 三档。 * <strong>启动</strong>：每行右侧的「启动」按钮会在后台拉起进程（<code>DETACHED_PROCESS</code>）， 主窗口不会卡住，也不会闪黑框；结果在底部状态栏提示。 * <strong>扫描是后台线程</strong>：扫描期间界面照常能用，底部显示「正在扫描本机游戏…」。</p>
+<h3>MuMu 模拟器手游</h3>
+<p>本程序用的是 MuMu 自带的 <code>MuMuManager.exe</code>（<code>info</code> / <code>control</code> / <code>adb</code> 子命令）， 支持 <strong>MuMu 12</strong> 与 <strong>MuMu 发烧版</strong>：自动从注册表与常见安装目录定位根目录，再找到管理器与 adb。</p>
+<ol>
+<li>页面上方会显示「MuMu x.x.x · 未启动 / 已启动，加载中 / 安卓已就绪」；</li>
+<li>模拟器没开时点「启动 MuMu」，程序调 <code>MuMuManager control -v 0 launch</code> 把它拉起来，</li>
+</ol>
+<p>并持续检测直到安卓桌面就绪（最多等两分钟）；</p>
+<ol>
+<li>就绪后点「重扫手游」：用 <code>shell pm list packages -3</code> 列出第三方应用，</li>
+</ol>
+<p>过滤掉系统组件、应用商店、微信/QQ/抖音这类非游戏包；常见手游显示中文名（认不出的显示包名末段）；</p>
+<ol>
+<li>点「启动」时若模拟器还没开，会先自动启动再进游戏（<code>monkey -p &lt;包名&gt;</code>，失败退回 <code>am start</code>）。</li>
+</ol>
+<blockquote>手游列表必须模拟器在运行才能拿到，这是安卓系统的限制，不是程序偷懒。</blockquote>
+<h2>6. 社区</h2>
+<p>社区是联网功能：注册账号后可以发帖、看帖、点赞，账号和帖子存在云端服务器（阿里云香港），重装软件也不会丢。</p>
+<h3>注册与登录</h3>
+<ul>
+<li><strong>注册</strong>：用户名 2–20 个字符、不能重名；密码至少 6 位。点「注册新账号」，成功后自动登录。</li>
+<li><strong>登录</strong>：同一个用户名密码在任意装了 Gamepad Studio 的电脑上都能登，帖子和 UID 跟着账号走。</li>
+<li><strong>退出登录</strong>：右上角「退出登录」，只清掉本机的 token，账号还在服务器上。</li>
+</ul>
+<h3>UID 与徽标</h3>
+<p>注册顺序决定 UID，从 1001 开始。</p>
+<table><thead><tr><th>徽标</th><th>样子</th><th>条件</th></tr></thead><tbody><tr><td>认证</td><td>金底深字</td><td>管理员手动认定（服务器 <code>GS_ADMIN_UIDS</code> 名单）</td></tr><tr><td>靓号</td><td>金边金字</td><td>1–3 位、豹子号（8888）、连号（1234/5678）、整千整万、双对号（1122）</td></tr><tr><td>无徽标</td><td>——</td><td>普通账号，只显示 UID</td></tr></tbody></table>
+<h3>个性化：称号 / 配色 / 签名</h3>
+<p>登录后顶部卡片里就能改，改完点「保存」，全站立刻生效（帖子列表、别人的视野里都是新样子）。</p>
+<ul>
+<li><strong>称号</strong>：最多 8 个字，挂在昵称和徽标后面，比如「压哨哥」。</li>
+<li><strong>配色</strong>：9 个色块任选（金/蓝/绿/红/紫/粉/橙/青 + 默认灰），决定头像圆牌、称号和昵称的颜色；默认灰那个是不设色。</li>
+<li><strong>签名</strong>：最多 40 个字，自己的一句话，显示在你的资料里。</li>
+<li>头像不用上传图片：取昵称首字母做成圆牌，配什么色就是什么色块。</li>
+</ul>
+<blockquote>称号、签名、配色都存在服务器上，换电脑、重装都不丢。</blockquote>
+<h3>发帖与点赞</h3>
+<ul>
+<li>标题一行、正文一行，点「发布」后所有人可见；发完会自动刷新列表。</li>
+<li>每条帖子右侧有「赞」，再点一次取消，数字实时更新。</li>
+<li>点「刷新帖子」手动拉最新列表。</li>
+</ul>
+<h3>服务器地址</h3>
+<p>默认 <code>https://zhaijinye.qd.je</code>（官网与社区同一个域名，走 HTTPS）。如果你自己部署了 <code>server/</code> 里的后端，把地址改成自己的，点「用此地址」即可，配置存在 <code>%APPDATA%\GamepadStudio\community.json</code>。</p>
+<blockquote>1.3.2 及更早版本存的是旧地址 <code>http://8.217.155.133</code>，1.3.3 启动时会自动迁到新的 HTTPS 域名，不用手动改。换服务器时只改域名解析，客户端不用重新发布。</blockquote>
+<p>离线不影响其他功能：不登录时其它页面照常工作，社区页只显示登录框。</p>
+<h2>7. 摇杆校准</h2>
+<p>校准页把「手柄自身的物理误差」和「你想要的手感」分开处理后，全程序（测试台、映射、3D 页）都用校准后的数据。</p>
+<p>* <strong>自动校准</strong>：点「自动校准」后先松开摇杆保持静止 2 秒（采集中心零点，取中位数，手抖不会带偏）， 再推到极限转两圈 4 秒（采集最大行程）。按钮上会显示当前处于哪个阶段和倒计时。 * <strong>手动参数</strong>：死区（0–0.5）、漂移过滤（小幅抖动直接归零）、响应曲线（线性 / 缓入 / 缓出 / 指数 / S 曲线）、 曲线强度、X / Y 轴反向。左右摇杆各自独立。 * <strong>扳机</strong>：单独校准行程端点（两端各留 2% 余量）、可反向（适合赛车油门 / 刹车互换）、可设死区，右侧有实时进度条与采集倒计时。 * <strong>配置方案</strong>：</p>
+<ul>
+<li>「保存」把当前校准存成一套方案，名称可自定义；</li>
+<li>插拔或切换手柄时按 <code>GUID → VID/PID → 设备名</code> 自动匹配并载入对应方案（方案卡片上会显示「当前手柄匹配：xxx」）；</li>
+<li>「导出 / 导入 JSON」用于把方案分享给别人；</li>
+<li>「全部恢复默认」「删除」用于清理。</li>
+</ul>
+<blockquote>没有手柄时点「自动校准」会提示「先连接手柄再校准」，这是正常的。</blockquote>
+<h2>8. 3D 模型</h2>
+<p>自绘的软件投影渲染，没有任何额外 3D 依赖，纯 CPU 跑。</p>
+<p>* <strong>拖动</strong>机身可以旋转，勾选「自动旋转」会缓慢自转，「复位视角」回到默认角度； * 按键 / 摇杆 / 扳机按下时对应部位实时高亮，按下摇杆帽会随摇杆位置偏移； * 底部显示左右摇杆与扳机的实时读数； * 视口大小改变时模型会自动缩放到铺满（两遍渲染统计当前视角占比再算焦距）。</p>
+<h2>9. 按键映射</h2>
 <img src="images/mapping.png" alt="按键映射">
 <ol>
 <li>左侧「方案设置」：改方案名、选输出目标、调摇杆死区、反转 Y 轴；</li>
@@ -69,17 +141,28 @@
 <li><strong>不输出</strong>：只记录，方便先搭结构；</li>
 </ul>
 <ol>
-<li>点「添加到列表」；同一来源重复添加会覆盖旧动作；</li>
+<li>选<strong>触发模式</strong>（v1.2.0 新增）：</li>
+</ol>
+<table><thead><tr><th></th><th>模式</th><th>行为</th></tr></thead><tbody><tr><td></td><td>按住触发</td><td>按住即输出，松开即停（默认，也是旧版行为）</td></tr><tr><td></td><td>按下切换</td><td>按一下开始、再按一下停止，适合挂机、持续奔跑</td></tr><tr><td></td><td>连发（Turbo）</td><td>按住期间按设定频率脉冲输出，频率 2–30 Hz 可调</td></tr><tr><td></td><td>宏序列</td><td>一次触发播放一整段按键连招</td></tr></tbody></table>
+<ol>
+<li>点「添加到列表」；同一来源重复添加会覆盖旧动作与模式；</li>
 <li>「保存为 JSON…」写入文件，「从 JSON 加载…」读取他人分享的方案。</li>
 </ol>
+<p><strong>宏序列写法</strong>：用 <code>|</code> 分隔每一步，每步写成 <code>按键:按住毫秒/间隔毫秒</code>：</p>
+<pre><code>W:80/200|SPACE:60/150|CTRL+S:80/150</code></pre>
+<p>表示「按住 W 80ms → 停 200ms → 按住 SPACE 60ms → 停 150ms → 按住 CTRL+S 80ms → 停 150ms」。 省略毫秒则用默认 60/120；组合键照常写加号。按键名不存在或格式不对时，添加按钮会直接拦下来并提示，不会写进方案。</p>
 <p><strong>输出开关</strong>：左下「启用输出」默认关闭。关闭时一切只在界面里演算，不会真的按键或操作手柄； 打开后才会按方案向系统注入键盘事件或驱动虚拟手柄（虚拟手柄需 ViGEmBus）。</p>
 <p>示例方案在 <code>app\profiles\</code>：FPS 键盘映射、赛车扳机线性油门、Switch 仅监视。</p>
-<h2>5. 震动测试</h2>
+<h2>10. 轮询统计</h2>
+<p>用来判断「偶发卡一下 / 掉帧 / 微断连」到底是手柄、线材还是系统占用的问题——只看平均 Hz 是看不出来的。</p>
+<p>* <strong>指标</strong>：有效频率、平均间隔、P99 间隔、抖动 σ、最差一帧、卡顿 / 断流次数； * <strong>间隔走势</strong>：折线显示窗口内每一帧的间隔，虚线是当前平均值，橙色线是「卡顿阈值」（倍数可调 1.5–4×）； * <strong>一句话结论</strong>：稳定 / 抖动偏大 / 存在明显卡顿，并给出排查方向； * <strong>导出 CSV</strong>：每帧间隔 + 汇总指标，出问题时发给别人一起看；「清零」重新开始统计。</p>
+<p>建议先在测试台停留几秒再切过来看，窗口约 600 帧（60Hz 下约 10 秒）。</p>
+<h2>11. 震动测试</h2>
 <img src="images/rumble.png" alt="震动测试">
 <p>* <strong>波形</strong>：持续震动 / 断续脉冲（0.45s 通断）/ 渐强渐弱（1.4s 循环）/ 心跳（双短脉冲）； * <strong>参数</strong>：低频、高频强度各自独立 0–1，持续时长 0.3–10s； * <strong>单次脉冲 150ms</strong>、<strong>仅低频 300ms</strong>、<strong>仅高频 300ms</strong> 用于分别验证左右马达/音圈； * 左侧波形图会显示包络与当前播放位置，「输出电平」实时显示两路目标振幅。</p>
 <p>不同设备的震动通道：</p>
 <table><thead><tr><th>设备</th><th>通道</th><th>说明</th></tr></thead><tbody><tr><td>Xbox / 通用 HID</td><td>SDL 触觉反馈</td><td>SDL 经 XInput 下发，力度按左右马达拆分</td></tr><tr><td>Switch Pro Controller / Joy-Con</td><td>HID 音圈驱动</td><td>0x10 报文持续驱动，振幅与频率分档编码（HD 震动）</td></tr><tr><td>虚拟手柄</td><td>—</td><td>只转发游戏下发的震动，不参与本页手动测试</td></tr></tbody></table>
-<h2>6. 常见问题</h2>
+<h2>12. 常见问题</h2>
 <p><strong>看不到手柄</strong></p>
 <ol>
 <li>换个 USB 口（优先机箱后面板直连，避免无源 HUB）；</li>
@@ -88,7 +171,9 @@
 <li>打开「关于」页看 SDL / hidapi 是否都显示正常。</li>
 </ol>
 <p><strong>按键对不上</strong> 不同品牌布局不同：Xbox 是 A/B/X/Y，PlayStation 是 ✕/○/□/△，Switch 是 A/B/X/Y 但物理位置相反。 程序按「物理位置」标注，可以在左侧设备列表确认布局类型；需要严格对应时用「捕获来源」直接按实体键。</p>
-<p><strong>摇杆无法回中 / 轻微漂移</strong> 属于硬件公差。把死区调到 0.15–0.25 即可屏蔽；若某个方向始终偏移很大，在「原始通道」里确认是否单侧值异常。</p>
+<p><strong>摇杆无法回中 / 轻微漂移</strong> 先用「摇杆校准」页点一次「自动校准」（重新采中心零点与行程），再把死区调到 0.15–0.25。 如果某个方向始终偏移很大，在「原始通道」里确认是否单侧值异常——那可能是硬件问题。</p>
+<p><strong>扳机推到底只到 0.8 / 起步有虚位</strong> 在「摇杆校准」页的扳机卡片里点「校准行程」，采完两端端点后会重新映射成完整 0–1。</p>
+<p><strong>按下手柄没反应，或者偶尔卡一下</strong> 切到「轮询统计」页看 P99 与卡顿次数：P99 明显高于平均值、卡顿次数上涨，通常是 USB 线材、蓝牙干扰或后台占用； 换线、换端口、关掉占用高的后台程序再复测。导出 CSV 可以留证据。</p>
 <p><strong>震动没反应</strong></p>
 <ol>
 <li>先用「单次脉冲 150ms」确认通道；</li>
@@ -96,9 +181,19 @@
 <li>Joy-Con 单只使用时只有一枚音圈，左右会合成为单通道；</li>
 <li>第三方手柄可能只声明了 SDL 震动却未实现，换 USB 或换设备验证。</li>
 </ol>
+<p><strong>游戏库里没有我要的游戏</strong></p>
+<ol>
+<li>先点「扫描本机游戏」：列表来自注册表卸载项与 Steam 库，绿色版软件（没写注册表）扫不到；</li>
+<li>Steam 游戏要处于「已安装」状态（<code>StateFlags=4</code>），只买了没下载的不会出现；</li>
+<li>同一安装目录里的多个启动器只留一条，通常保留不带 launcher 的那个 exe。</li>
+</ol>
+<p><strong>点了「启动」没反应</strong> 桌面游戏请看底部状态栏：多数是 exe 被移动过，或程序需要管理员权限才能拉起； 手游会先把 MuMu 启动起来（最长等两分钟），这期间状态栏会依次显示「正在启动 MuMu → 等待进入安卓系统」， 仍失败就手动开一次模拟器，再点「重扫手游」。</p>
 <p><strong>虚拟手柄创建失败</strong> 提示 <code>ViGEmBus 驱动未安装</code> 时：开始菜单 → Gamepad Studio → 「依赖自检（修复）」， 或手动运行 <code>tools\ViGEmBus_Setup.exe</code>，装完建议重启一次。</p>
+<p><strong>升级后想回到旧版</strong> 安装包不保留旧版备份。新版直接覆盖安装到同一目录即可；要回退需卸载后重装旧版安装包， 校准方案与映射方案存放在 <code>%APPDATA%\GamepadStudio</code>，卸载不会删除。</p>
 <hr>
-<p>数据目录：<code>%APPDATA%\GamepadStudio</code>（<code>profiles\</code> 映射方案、<code>logs\app.log</code> 运行日志）。 删除该目录即可恢复出厂状态。</p>
+<p>数据目录：<code>%APPDATA%\GamepadStudio</code></p>
+<p>* <code>calibrations\</code>　摇杆 / 扳机校准方案（JSON，每台手柄一套） * <code>profiles\</code>　映射方案 * <code>logs\app.log</code>　运行日志</p>
+<p>删除该目录即可恢复出厂状态（会一并清掉所有校准与映射方案，删前先导出）。</p>
 <p class="footer">Gamepad Studio · 文档由 docs/build_docs.py 从 Markdown 生成</p>
 </body>
 </html>

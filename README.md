@@ -64,7 +64,7 @@ Joy-Con（L/R，走 HID 直连读报文与 HD 震动）、各类通用 HID 手�
 
 ### 方式一：安装包（推荐）
 
-1. 运行 `GamepadStudio-Setup-1.3.3.exe`，按向导完成安装（默认包含 Python 运行时与全部依赖，离线可装）；
+1. 运行 `GamepadStudio-Setup-1.4.0.exe`，按向导完成安装（默认包含 Python 运行时与全部依赖，离线可装）；
 2. 桌面出现「Gamepad Studio」快捷方式，双击启动；
 3. 手柄 USB 直连或蓝牙配对后，左侧设备列表会自动出现该手柄，点选即可开始测试。
 

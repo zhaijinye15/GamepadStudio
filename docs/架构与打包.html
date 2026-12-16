@@ -38,13 +38,20 @@
 <h2>1. 分层设计</h2>
 <pre><code>┌──────────────────────────────────────────────────────────┐
 │ gui/          即时模式 UI（pygame 自绘，无 tkinter 依赖） │
-│   app.py 主循环 · widgets.py 控件 · screens/* 四个页面     │
+│   app.py 主循环 · widgets.py 控件 · screens/ 九个页面      │
 ├──────────────────────────────────────────────────────────┤
 │ core/         设备与输入抽象                              │
 │   device_manager ─┬─ backend_sdl (pygame/SDL2)            │
 │                   └─ backend_hid (hidapi + joycon 协议)    │
-│   mapping（JSON 方案 / 捕获 / 输出换算）                   │
+│   mapping（JSON 方案 / 捕获 / 输出换算 / 连发宏运行时）     │
+│   calibration（摇杆曲线、死区、漂移、自动校准采样）         │
+│   device_profile（校准方案库，按 GUID/VID/PID 自动匹配）    │
+│   poll_stats（轮询间隔、抖动、卡顿统计与 CSV 导出）         │
+│   game_library（注册表/Steam 扫描、MuMu 手游枚举与启动）    │
+│   community（社区 REST 客户端，token 落盘 %APPDATA%）       │
 │   rumble（波形引擎） · virtual_pad（ViGEmBus 输出）        │
+├──────────────────────────────────────────────────────────┤
+│ server/       社区后端（FastAPI + SQLite，独立部署）      │
 ├──────────────────────────────────────────────────────────┤
 │ platform/     Windows 原生能力                            │
 │   win_keyboard（SendInput） · win_dialog（comdlg32）       │
@@ -57,7 +64,10 @@
 </ol>
 <p>HID 后端从读取线程取最新解析结果（<code>joycon.parse_report</code>）；</p>
 <ol>
-<li><code>MappingProfile.evaluate(state)</code> 用死区/反转后的轴值与阈值，算出本帧要输出的动作集合；</li>
+<li><code>App._update()</code> 先套用 <code>DeviceCalibration.apply_axes()</code>（死区 / 曲线 / 漂移 / 反向 / 中心-行程重映射），</li>
+</ol>
+<p>再交给 <code>BindingRuntime.evaluate()</code> 算出本帧要输出的动作集合（按住 / 切换 / 连发 / 宏序列）；</p>
+<ol>
 <li>输出分发到 <code>KeyboardInjector</code>（SendInput）或 <code>VirtualPad</code>（vgamepad）；</li>
 <li>界面只读状态，不写设备，保证「测试」与「输出」解耦。</li>
 </ol>
@@ -99,7 +109,7 @@ byte3 = ((encoded_amp &gt;&gt; 1) + 0x40) &amp; 0xFF</code></pre>
 <ol>
 <li>vgamepad 没有 wheel，取 sdist 解包（纯 Python + 自带 ViGEmClient.dll）；</li>
 <li>拷贝程序源码、字体、示例方案、文档、<code>tools/bootstrap.py</code>、ViGEmBus 安装包；</li>
-<li>调 <code>makensis</code> 生成 <code>dist/GamepadStudio-Setup-1.0.0.exe</code>。</li>
+<li>调 <code>makensis</code> 生成 <code>dist/GamepadStudio-Setup-1.3.0.exe</code>（版本号取自 <code>build_installer.py</code> 的 <code>VERSION</code>）。</li>
 </ol>
 <p>安装包体积来自四块：runtime 约 50MB（含 pygame）、字体 16MB、ViGEmBus 6MB、程序本体 1MB。</p>
 <h3>依赖部署策略</h3>

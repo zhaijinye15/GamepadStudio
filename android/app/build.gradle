@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace "com.zhaijinye.gamepadstudio"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.zhaijinye.gamepadstudio"
+        minSdk 24
+        targetSdk 34
+        versionCode 2
+        versionName "2.0.0"
+    }
+
+    signingConfigs {
+        release {
+            storeFile file("gamepadstudio.jks")
+            storePassword "kingsview28"
+            keyAlias "gamepadstudio"
+            keyPassword "kingsview28"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+}
